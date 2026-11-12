@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#070a10"/>
+  <g stroke="rgba(148,163,184,0.08)" stroke-width="1">
+    <path d="M0 90h960M0 180h960M0 270h960M0 360h960M0 450h960"/>
+    <path d="M160 0v540M320 0v540M480 0v540M640 0v540M800 0v540"/>
+  </g>
+  <rect x="48" y="48" width="864" height="444" rx="16" fill="#0d131f" stroke="rgba(0,229,153,0.3)" stroke-width="1.5"/>
+  <text x="80" y="92" fill="#38bdf8" font-family="monospace" font-size="16" font-weight="600">ULTRA-WIDEBAND (UWB) IMPULSE RADAR &amp; RF SPATIAL SENSING</text>
+  <text x="80" y="116" fill="#9aa7b8" font-family="monospace" font-size="13">2D Baseband Radar Capture · Range-Doppler Tracking · Ubuntu 24</text>
+
+  <!-- Radar Propagation Arcs -->
+  <g transform="translate(150,300)">
+    <circle cx="0" cy="0" r="14" fill="#00e599"/>
+    <path d="M40 -60 A72 72 0 0 1 40 60" stroke="#00e599" stroke-width="2.5" fill="none"/>
+    <path d="M95 -105 A142 142 0 0 1 95 105" stroke="#38bdf8" stroke-width="2" fill="none" stroke-dasharray="6 5"/>
+    <path d="M155 -140 A210 210 0 0 1 155 140" stroke="rgba(56,189,248,0.55)" stroke-width="2" fill="none"/>
+    <path d="M215 -165 A275 275 0 0 1 215 165" stroke="rgba(0,229,153,0.35)" stroke-width="1.5" fill="none" stroke-dasharray="4 6"/>
+    <circle cx="185" cy="-35" r="10" fill="#f59e0b"/>
+    <text x="204" y="-30" fill="#f59e0b" font-family="monospace" font-size="13">TARGET [2.14m]</text>
+  </g>
+
+  <!-- Baseband Waveform Box -->
+  <rect x="490" y="160" width="380" height="270" rx="12" fill="#080c14" stroke="rgba(56,189,248,0.3)"/>
+  <text x="516" y="196" fill="#00e599" font-family="monospace" font-size="13">BASEBAND RAW CHANNEL STREAM (10 FPS)</text>
+  <path d="M516 310 L555 310 L570 250 L585 370 L600 220 L615 390 L630 265 L645 335 L660 310 L725 310 L740 275 L755 345 L770 295 L785 310 L844 310" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+  <text x="516" y="402" fill="#9aa7b8" font-family="monospace" font-size="12">High-Resolution Sub-Centimeter Ranging</text>
+</svg>
+

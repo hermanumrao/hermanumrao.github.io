@@ -2,23 +2,421 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Herman Singh Umrao — Portfolio</title>
-  <meta property="og:title" content="Herman Singh Umrao — Robotics & Edge AI Engineer">
-  <meta property="og:description" content="ROS 2 · SLAM · Edge AI · Available for freelance robotics and embedded AI projects">
-  <meta property="og:url" content="https://hermanumrao.github.io/">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Herman Singh Umrao — Robotics, Autonomy & Edge AI Engineer</title>
+  <meta name="description" content="Herman Singh Umrao — Robotics, Silicon & Edge AI Engineer. ROS 2, Nav2, LIVO/cuVSLAM, UWB radar, ADAS/SDV prototyping, UAVs, AMRs, robotic arms, and KiCAD/embedded hardware.">
+  <meta name="author" content="Herman Singh Umrao">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:title" content="Herman Singh Umrao — Robotics, Autonomy & Edge AI Engineer">
+  <meta property="og:description" content="Silicon Engineer (XWF) @ Google · Ex-MARS Lab & IAST ADAS. Available for freelance robotics, ROS 2, SLAM, UWB radar, and embedded Edge AI engineering.">
   <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:url" content="https://hermanumrao.github.io/">
+  <meta property="og:image" content="https://avatars.githubusercontent.com/u/63940157?v=4">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307090d'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2300e599' stroke-width='2.5' stroke-dasharray='8 5'/%3E%3Ccircle cx='32' cy='32' r='10' fill='none' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%2300e599'/%3E%3C/svg%3E">
+
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
 </head>
-<body id="top">
-  <canvas id="slam-canvas" aria-hidden="true"></canvas>
-  <div id="bot-layer" class="bot-layer" aria-hidden="true"></div>
-  <div class="scanlines" aria-hidden="true"></div>
-  <div id="app"></div>
-  <script src="./app.js"></script>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#hero" aria-label="Herman Singh Umrao Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3"/>
+            <circle cx="14" cy="14" r="5" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="14" cy="14" r="2" fill="#00e599"/>
+          </svg>
+        </span>
+        <span class="brand-text">herman<span class="accent">.umrao</span></span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary Navigation">
+        <ul>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#stack">Stack</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#articles">Articles</a></li>
+          <li><a href="#contact" class="nav-cta">Hire Me</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <canvas id="lidar-canvas" aria-hidden="true"></canvas>
+      <div class="hero-grid-overlay" aria-hidden="true"></div>
+
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <div class="availability-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Available for Freelance &amp; Contract Robotics Engineering</span>
+          </div>
+
+          <h1 class="hero-title">
+            Autonomy, Perception &amp; Hardware —
+            <span class="text-gradient">Engineered for the Real World.</span>
+          </h1>
+
+          <p class="hero-lead">
+            I'm <strong>Herman Singh Umrao</strong>, a Robotics, Edge AI &amp; Silicon Engineer (XWF supporting Google via Krisemi Design) building production-ready
+            <strong>AMRs, AGVs, UGVs, UAVs, ADAS platforms, and Robotic Arms</strong>. Combining 3D LiDAR/cuVSLAM, UWB radar &amp; ESP32-CSI sensing
+            with custom KiCAD PCBs, perfboard HATs, STM32/ESP32 firmware, and 3D-printed robot bodies — I deliver reliable, scalable rapid hardware prototyping.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#contact">
+              <span>Propose a Freelance Project</span>
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a class="btn btn-secondary" href="#projects">Explore Projects</a>
+            <a class="btn btn-ghost" href="./assets/Herman_Singh_Umrao_Resume.pdf" target="_blank" rel="noopener">
+              Download CV
+            </a>
+          </div>
+
+          <div class="hero-metrics" aria-label="Engineering Highlights">
+            <div class="metric-item">
+              <span class="metric-value">Rapid Prototyping</span>
+              <span class="metric-label">Best, reliable &amp; scalable hardware execution</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value">3D Printing &amp; CAD</span>
+              <span class="metric-label">Custom robot bodies, chassis &amp; enclosures</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value">PCB &amp; Hardware CADs</span>
+              <span class="metric-label">KiCAD schematics, PCBs &amp; perfboard HATs</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value">ROS 2 Autonomy</span>
+              <span class="metric-label">Humble &amp; Jazzy · Nav2 · Embedded AI</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry / Profile Card -->
+        <aside class="hero-telemetry" aria-label="Engineer Telemetry Card">
+          <div class="telemetry-header">
+            <div class="telemetry-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="mono-tag">node://herman_autonomy_core</span>
+            <span class="telemetry-mode" id="sim-mode-badge">SLAM_SCAN</span>
+          </div>
+
+          <div class="telemetry-profile">
+            <img src="./assets/avatar.jpg" alt="Herman Singh Umrao" width="76" height="76" class="profile-avatar">
+            <div>
+              <h2>Herman Singh Umrao</h2>
+              <p class="profile-role">Robotics &amp; Edge AI Engineer</p>
+              <p class="profile-loc">Bengaluru, India · Remote Worldwide</p>
+            </div>
+          </div>
+
+          <div class="telemetry-readout">
+            <div class="readout-row">
+              <span class="readout-key">CURRENT ROLE</span>
+              <span class="readout-val">Silicon Engineer (XWF) @ Google</span>
+            </div>
+            <div class="readout-row">
+              <span class="readout-key">LATEST PROJECTS</span>
+              <span class="readout-val">Building ESP32-Powered DepthCams</span>
+            </div>
+            <div class="readout-row">
+              <span class="readout-key">UPCOMING PROJECTS</span>
+              <span class="readout-val">Custom Arm Robot</span>
+            </div>
+            <div class="readout-row">
+              <span class="readout-key">CURRENTLY EXPLORING</span>
+              <span class="readout-val">Ventuno Q</span>
+            </div>
+            <div class="readout-row">
+              <span class="readout-key">OS / RUNTIME</span>
+              <span class="readout-val">Ubuntu · Arch · C++ · Python · Docker</span>
+            </div>
+          </div>
+
+          <div class="sim-controls" role="group" aria-label="Background Simulation Mode">
+            <span class="sim-label">Canvas Mode:</span>
+            <button type="button" class="sim-btn active" data-sim="slam">3D LiDAR SLAM</button>
+            <button type="button" class="sim-btn" data-sim="nav">Nav2 Pathing</button>
+            <button type="button" class="sim-btn" data-sim="uwb">UWB / Radar</button>
+          </div>
+
+          <div class="telemetry-links">
+            <a href="https://github.com/hermanumrao" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/herman-singh-umrao/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="mailto:hermanumrao@gmail.com">Email</a>
+            <a href="https://wa.me/917899803080" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Freelance Services Section -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">01 // Freelance Services</span>
+          <h2>How I Help Teams Ship Autonomous Hardware</h2>
+          <p>
+            Available for end-to-end MVP builds, ROS 2 stack architecture, sensor bring-up, and debugging stubborn hardware-in-the-loop bottlenecks.
+          </p>
+        </div>
+
+        <div class="services-grid" id="services-grid"></div>
+
+        <div class="engagement-banner">
+          <div>
+            <h3>Need a robotics prototype, ROS 2 fix, or full autonomy stack?</h3>
+            <p>Flexible engagements: fixed-scope MVPs, weekly engineering sprints, or fractional R&amp;D advisory.</p>
+          </div>
+          <a class="btn btn-primary" href="#contact">Discuss Your Scope</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Projects & GitHub Section -->
+    <section class="section section-alt" id="projects">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">02 // Engineering Portfolio</span>
+          <h2>Selected Robotics &amp; Embedded Projects</h2>
+          <p>
+            Real systems deployed on rovers, drones, arms, and edge compute nodes — backed by open-source code on GitHub.
+          </p>
+        </div>
+
+        <div class="filter-bar" id="project-filters" role="tablist" aria-label="Filter projects by domain"></div>
+
+        <div class="projects-grid" id="projects-grid"></div>
+
+        <!-- Live GitHub Repositories Console -->
+        <div class="github-console">
+          <div class="console-header">
+            <div class="console-title">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>github.com/hermanumrao — Live Repository Feed</span>
+            </div>
+            <a class="console-link" href="https://github.com/hermanumrao?tab=repositories" target="_blank" rel="noopener">
+              View All 46+ Repos →
+            </a>
+          </div>
+          <div class="repo-list" id="github-repos">
+            <p class="repo-loading">Syncing latest repositories from GitHub API...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Stack & Sensor Matrix -->
+    <section class="section" id="stack">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">03 // Hardware &amp; Software Matrix</span>
+          <h2>Platforms, Sensors &amp; Toolchain</h2>
+          <p>
+            Full-stack capability spanning mechanical 3D-printed brackets and microcontroller registers up to ROS 2 planners and Edge AI inference.
+          </p>
+        </div>
+
+        <div class="stack-grid" id="stack-grid"></div>
+      </div>
+    </section>
+
+    <!-- Experience & Education Section -->
+    <section class="section section-alt" id="experience">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">04 // Experience &amp; Credentials</span>
+          <h2>Industry, Robotics Labs &amp; Teaching</h2>
+          <p>
+            Silicon engineering supporting Google (XWF via Krisemi Design), ROS-powered ADAS &amp; SDV engineering at IAST Software Solutions, autonomous hardware at MARS Lab, and university robotics instruction.
+          </p>
+        </div>
+
+        <div class="experience-layout">
+          <div class="timeline-col">
+            <h3 class="col-heading">Engineering Experience</h3>
+            <div class="timeline" id="experience-timeline"></div>
+          </div>
+
+          <div class="credentials-col">
+            <h3 class="col-heading">Education &amp; Research</h3>
+            <div class="timeline" id="education-timeline"></div>
+
+            <div class="publication-card" id="publication-card"></div>
+
+            <div class="cv-download-box">
+              <h4>Want the concise PDF version?</h4>
+              <p>Includes full technical skills, MARS Lab work, and academic background.</p>
+              <a class="btn btn-primary" href="./assets/Herman_Singh_Umrao_Resume.pdf" target="_blank" rel="noopener">
+                Open Resume PDF
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Articles & Video Demos Section -->
+    <section class="section" id="articles">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">05 // Technical Writing &amp; Demos</span>
+          <h2>Articles, Tutorials &amp; Lab Videos</h2>
+          <p>
+            Deep-dives on ROS 2 RTAB-Map, Intel RealSense perception, NVIDIA Isaac ROS acceleration, and Linux/ROS build workflows.
+          </p>
+        </div>
+
+        <div class="articles-grid" id="articles-grid"></div>
+
+        <div class="videos-wrap">
+          <h3 class="col-heading">Video Demonstrations</h3>
+          <div class="videos-grid" id="videos-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact / Freelance Inquiry Section -->
+    <section class="section section-alt" id="contact">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">06 // Hire Me</span>
+          <h2>Let's Build Your Next Autonomous System</h2>
+          <p>
+            Select the areas relevant to your project and send a brief. I typically respond within 24 hours with next steps or a technical scoping call link.
+          </p>
+        </div>
+
+        <div class="contact-layout">
+          <div class="contact-sidebar">
+            <div class="contact-card">
+              <span class="contact-label">Direct Email</span>
+              <a class="contact-value" href="mailto:hermanumrao@gmail.com">hermanumrao@gmail.com</a>
+            </div>
+            <div class="contact-card">
+              <span class="contact-label">WhatsApp / Phone</span>
+              <a class="contact-value" href="https://wa.me/917899803080" target="_blank" rel="noopener">+91 78998 03080</a>
+            </div>
+            <div class="contact-card">
+              <span class="contact-label">Location &amp; Availability</span>
+              <span class="contact-value">Bengaluru, India · Remote Worldwide</span>
+            </div>
+            <div class="contact-card">
+              <span class="contact-label">Profiles</span>
+              <div class="social-pills">
+                <a href="https://github.com/hermanumrao" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://www.linkedin.com/in/herman-singh-umrao/" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="https://medium.com/@hermanumrao" target="_blank" rel="noopener">Medium</a>
+                <a href="https://discordapp.com/users/879406722723246120" target="_blank" rel="noopener">Discord</a>
+              </div>
+            </div>
+          </div>
+
+          <form class="inquiry-form" id="inquiry-form" action="https://formspree.io/f/mpqneqpd" method="POST">
+            <div class="scope-picker">
+              <span class="scope-title">Project Scope (select all that apply):</span>
+              <div class="scope-chips" id="scope-chips"></div>
+              <input type="hidden" name="scope" id="scope-input" value="">
+            </div>
+
+            <div class="form-row">
+              <label>
+                <span>Your Name *</span>
+                <input type="text" name="name" required placeholder="Alex Rivera" autocomplete="name">
+              </label>
+              <label>
+                <span>Email Address *</span>
+                <input type="email" name="email" required placeholder="alex@robotics-startup.com" autocomplete="email">
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>
+                <span>Platform / Domain</span>
+                <select name="platform">
+                  <option value="AMR / AGV / UGV">AMR / AGV / UGV Ground Robot</option>
+                  <option value="Automotive / ADAS / SDV">Automotive / ROS ADAS / SDV</option>
+                  <option value="UAV / Drone">UAV / Autonomous Drone</option>
+                  <option value="Robotic Arm / Manipulation">Robotic Arm / Manipulation</option>
+                  <option value="Perception / SLAM / Edge AI">Perception, SLAM &amp; Edge AI</option>
+                  <option value="Embedded Firmware / 3D Prototype">Embedded Firmware &amp; Rapid Prototype</option>
+                  <option value="Advisory / Debugging">ROS 2 Debugging / Technical Advisory</option>
+                </select>
+              </label>
+              <label>
+                <span>Timeline</span>
+                <select name="timeline">
+                  <option value="Immediate (1–2 weeks)">Immediate (1–2 weeks)</option>
+                  <option value="Short-term (1 month)">Short-term (1 month)</option>
+                  <option value="Multi-month contract">Multi-month contract</option>
+                  <option value="Exploratory / Scoping">Exploratory / Scoping</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              <span>Project Brief *</span>
+              <textarea name="message" rows="5" required placeholder="Describe your robot hardware, sensors (LiDAR, RealSense, radar, UWB), compute (Jetson, RPi, ESP32/STM32), and what you need built or solved..."></textarea>
+            </label>
+
+            <div class="form-footer">
+              <button type="submit" class="btn btn-primary" id="submit-btn">Send Project Brief</button>
+              <span class="form-status" id="form-status" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> Herman Singh Umrao · Robotics, Autonomy &amp; Edge AI Engineering</p>
+      <div class="footer-links">
+        <a href="#hero">Top ↑</a>
+        <a href="https://github.com/hermanumrao" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/herman-singh-umrao/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="./assets/Herman_Singh_Umrao_Resume.pdf" target="_blank" rel="noopener">Resume PDF</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Architecture Modal -->
+  <div class="modal-backdrop" id="project-modal" hidden aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" id="modal-close" aria-label="Close modal">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/canvas.js"></script>
+  <script src="./js/main.js"></script>
 </body>
 </html>
+
