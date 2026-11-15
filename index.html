@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=1794693900">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -31,7 +31,7 @@
   <!-- Header -->
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#hero" aria-label="Herman Singh Umrao Home">
+      <a class="brand" href="./" data-page="" aria-label="Herman Singh Umrao Home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
             <circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 3"/>
@@ -48,18 +48,32 @@
 
       <nav class="primary-nav" id="primary-nav" aria-label="Primary Navigation">
         <ul>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#stack">Stack</a></li>
-          <li><a href="#experience">Experience</a></li>
-          <li><a href="#articles">Articles</a></li>
-          <li><a href="#contact" class="nav-cta">Hire Me</a></li>
+          <li><a href="./" data-page="" class="active">Overview</a></li>
+          <li><a href="?page=services" data-page="services">Services</a></li>
+          <li><a href="?page=projects" data-page="projects">Projects</a></li>
+          <li><a href="?page=stack" data-page="stack">Stack</a></li>
+          <li><a href="?page=experience" data-page="experience">Experience</a></li>
+          <li><a href="?page=articles" data-page="articles">Articles</a></li>
+          <li><a href="?page=contact" data-page="contact" class="nav-cta">Hire Me</a></li>
         </ul>
       </nav>
     </div>
   </header>
 
   <main id="main-content">
+    <!-- Dedicated Page Mode Top Bar (shown only when viewing a standalone section page) -->
+    <div class="subpage-topbar" id="subpage-topbar" hidden>
+      <div class="container subpage-topbar-inner">
+        <a href="./" data-page="" class="subpage-back-btn">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M16 10H4M9 5l-5 5 5 5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Back to Full Overview</span>
+        </a>
+        <div class="subpage-pills" id="subpage-pills" role="navigation" aria-label="Section Pages"></div>
+      </div>
+    </div>
+
     <!-- Hero Section -->
     <section class="hero" id="hero">
       <canvas id="lidar-canvas" aria-hidden="true"></canvas>
@@ -84,13 +98,13 @@
           </p>
 
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#contact">
+            <a class="btn btn-primary" href="?page=contact" data-page="contact">
               <span>Propose a Freelance Project</span>
               <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M4 10h12M11 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </a>
-            <a class="btn btn-secondary" href="#projects">Explore Projects</a>
+            <a class="btn btn-secondary" href="?page=projects" data-page="projects">Explore Projects</a>
             <a class="btn btn-ghost" href="./assets/Herman_Singh_Umrao_Resume.pdf" target="_blank" rel="noopener">
               Download CV
             </a>
@@ -173,6 +187,55 @@
           </div>
         </aside>
       </div>
+
+      <a class="hero-scroll-cue" href="#directory" aria-label="Scroll to Section Directory">
+        <span>Navigate Sections</span>
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M10 4v12M5 11l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </section>
+
+    <!-- Section Navigation Hub (Page 2 after Intro — Scroll Ends Here Until User Clicks Continue Scrolling) -->
+    <section class="section directory-section" id="directory">
+      <canvas id="directory-canvas" aria-hidden="true"></canvas>
+      <div class="hero-grid-overlay" aria-hidden="true"></div>
+
+      <div class="container directory-container">
+        <div class="section-head directory-head">
+          <div class="directory-eyebrow-row">
+            <span class="eyebrow directory-eyebrow">
+              <span class="radar-ping" aria-hidden="true"></span>
+              <span>00 // Interactive Navigation Hub</span>
+            </span>
+            <span class="directory-mode-pill">6 Standalone Modules · Scroll Gate Active</span>
+          </div>
+          <h2>Choose Where to Go Next</h2>
+          <p>
+            Click any module below to launch its dedicated standalone page, or click <strong>Continue Scrolling</strong> at the bottom to unlock the full continuous portfolio.
+          </p>
+        </div>
+
+        <div class="directory-grid" id="directory-grid"></div>
+
+        <div class="directory-scroll-hint" id="directory-scroll-gate">
+          <div class="scroll-gate-status" id="scroll-gate-status">
+            <span class="gate-lock-dot" aria-hidden="true"></span>
+            <span id="scroll-gate-label">Scroll ends here — click below to unlock all sections on one page</span>
+          </div>
+          <button type="button" class="continue-scroll-btn" id="continue-scroll-btn">
+            <span class="continue-btn-glow" aria-hidden="true"></span>
+            <span class="continue-btn-text" id="continue-btn-text">Continue Scrolling</span>
+            <span class="continue-btn-sub" id="continue-btn-sub">Unlock Full Portfolio</span>
+            <span class="continue-chevrons" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path class="chev chev-1" d="M5 5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path class="chev chev-2" d="M5 10l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- Freelance Services Section -->
@@ -193,7 +256,7 @@
             <h3>Need a robotics prototype, ROS 2 fix, or full autonomy stack?</h3>
             <p>Flexible engagements: fixed-scope MVPs, weekly engineering sprints, or fractional R&amp;D advisory.</p>
           </div>
-          <a class="btn btn-primary" href="#contact">Discuss Your Scope</a>
+          <a class="btn btn-primary" href="?page=contact" data-page="contact">Discuss Your Scope</a>
         </div>
       </div>
     </section>
@@ -218,14 +281,17 @@
           <div class="console-header">
             <div class="console-title">
               <span class="status-dot" aria-hidden="true"></span>
-              <span>github.com/hermanumrao — Live Repository Feed</span>
+              <span>github.com/hermanumrao — Repositories (Sorted by ★ Stars)</span>
             </div>
-            <a class="console-link" href="https://github.com/hermanumrao?tab=repositories" target="_blank" rel="noopener">
+            <a class="console-link" href="https://github.com/hermanumrao?tab=repositories&amp;q=&amp;type=source&amp;sort=stargazers" target="_blank" rel="noopener">
               View All 46+ Repos →
             </a>
           </div>
           <div class="repo-list" id="github-repos">
-            <p class="repo-loading">Syncing latest repositories from GitHub API...</p>
+            <p class="repo-loading">Syncing repositories from GitHub API...</p>
+          </div>
+          <div class="console-footer" id="github-repos-footer" hidden>
+            <button type="button" class="link-btn" id="toggle-repos-btn">Show More Repositories ▾</button>
           </div>
         </div>
       </div>
@@ -293,10 +359,28 @@
         </div>
 
         <div class="articles-grid" id="articles-grid"></div>
+        <div class="section-actions" id="articles-actions">
+          <button type="button" class="btn btn-secondary" id="toggle-articles-btn" hidden>
+            See More Articles
+          </button>
+          <a href="https://www.linkedin.com/in/herman-singh-umrao/recent-activity/articles/" target="_blank" rel="noopener" class="btn btn-ghost">
+            <span>See More on LinkedIn</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
 
         <div class="videos-wrap">
           <h3 class="col-heading">Video Demonstrations</h3>
           <div class="videos-grid" id="videos-grid"></div>
+          <div class="section-actions" id="videos-actions">
+            <button type="button" class="btn btn-secondary" id="toggle-videos-btn" hidden>
+              See More Videos
+            </button>
+            <a href="https://www.youtube.com/channel/UCd98NkpFay5RNE637jaNeXw" target="_blank" rel="noopener" class="btn btn-ghost">
+              <span>See More on YouTube</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -342,6 +426,9 @@
               <span class="scope-title">Project Scope (select all that apply):</span>
               <div class="scope-chips" id="scope-chips"></div>
               <input type="hidden" name="scope" id="scope-input" value="">
+              <div class="other-input-wrap" id="other-scope-wrap" hidden>
+                <input type="text" name="other_scope" id="other-scope-input" placeholder="Specify other scope (e.g., custom test rig, smart sensor node, simulation scene)...">
+              </div>
             </div>
 
             <div class="form-row">
@@ -351,21 +438,26 @@
               </label>
               <label>
                 <span>Email Address *</span>
-                <input type="email" name="email" required placeholder="alex@robotics-startup.com" autocomplete="email">
+                <input type="email" name="email" required placeholder="alex@company.com" autocomplete="email">
               </label>
             </div>
 
             <div class="form-row">
               <label>
-                <span>Platform / Domain</span>
-                <select name="platform">
-                  <option value="AMR / AGV / UGV">AMR / AGV / UGV Ground Robot</option>
+                <span>Project Category / Platform</span>
+                <select name="platform" id="platform-select">
+                  <option value="Robot Prototyping">Robot Prototyping (Concept-to-Hardware MVP)</option>
+                  <option value="Simulations">Simulations &amp; Digital Twins (Gazebo / Isaac / RViz)</option>
+                  <option value="IoT Projects">IoT Projects &amp; Connected Smart Devices</option>
+                  <option value="3D Printing &amp; CAD">3D Printing, CAD &amp; Custom Robot Bodies</option>
+                  <option value="PCB &amp; Embedded Hardware">Custom PCB Design &amp; Embedded Firmware</option>
+                  <option value="Ground Rovers (UGV / AMR / AGV)">Ground Rovers (UGV / AMR / AGV)</option>
+                  <option value="UAV / Autonomous Drone">Drones / Autonomous UAVs</option>
+                  <option value="Robotic Arm / Manipulation">Robotic Arms &amp; Manipulation</option>
+                  <option value="Perception, SLAM &amp; Edge AI">Perception, 3D SLAM &amp; Edge AI</option>
                   <option value="Automotive / ADAS / SDV">Automotive / ROS ADAS / SDV</option>
-                  <option value="UAV / Drone">UAV / Autonomous Drone</option>
-                  <option value="Robotic Arm / Manipulation">Robotic Arm / Manipulation</option>
-                  <option value="Perception / SLAM / Edge AI">Perception, SLAM &amp; Edge AI</option>
-                  <option value="Embedded Firmware / 3D Prototype">Embedded Firmware &amp; Rapid Prototype</option>
-                  <option value="Advisory / Debugging">ROS 2 Debugging / Technical Advisory</option>
+                  <option value="ROS 2 Debugging / Advisory">ROS 2 Debugging &amp; Technical Advisory</option>
+                  <option value="Others">Others (Specify Below)</option>
                 </select>
               </label>
               <label>
@@ -375,13 +467,21 @@
                   <option value="Short-term (1 month)">Short-term (1 month)</option>
                   <option value="Multi-month contract">Multi-month contract</option>
                   <option value="Exploratory / Scoping">Exploratory / Scoping</option>
+                  <option value="Flexible / Others">Flexible / Others</option>
                 </select>
+              </label>
+            </div>
+
+            <div class="other-input-wrap" id="other-platform-wrap" hidden>
+              <label>
+                <span>Specify Project Category / Platform *</span>
+                <input type="text" name="other_platform" id="other-platform-input" placeholder="Tell me what kind of prototype, IoT system, simulation, or custom build you have in mind...">
               </label>
             </div>
 
             <label>
               <span>Project Brief *</span>
-              <textarea name="message" rows="5" required placeholder="Describe your robot hardware, sensors (LiDAR, RealSense, radar, UWB), compute (Jetson, RPi, ESP32/STM32), and what you need built or solved..."></textarea>
+              <textarea name="message" rows="5" required placeholder="Describe what you need built or solved — robot prototyping, Gazebo/ROS 2 simulations, IoT devices, PCB/3D-printed hardware, sensors, or Edge AI..."></textarea>
             </label>
 
             <div class="form-footer">
@@ -392,13 +492,19 @@
         </div>
       </div>
     </section>
+
+    <!-- Dedicated Page Mode Bottom Prev/Next Navigator -->
+    <nav class="subpage-bottomnav" id="subpage-bottomnav" aria-label="Page Navigation" hidden>
+      <div class="container subpage-bottomnav-inner" id="subpage-bottomnav-inner"></div>
+    </nav>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <p>© <span id="year"></span> Herman Singh Umrao · Robotics, Autonomy &amp; Edge AI Engineering</p>
       <div class="footer-links">
-        <a href="#hero">Top ↑</a>
+        <a href="#top" id="footer-top-link">Top ↑</a>
+        <a href="./" data-page="">Full Overview</a>
         <a href="https://github.com/hermanumrao" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.linkedin.com/in/herman-singh-umrao/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="./assets/Herman_Singh_Umrao_Resume.pdf" target="_blank" rel="noopener">Resume PDF</a>
@@ -414,9 +520,9 @@
     </div>
   </div>
 
-  <script src="./js/data.js"></script>
-  <script src="./js/canvas.js"></script>
-  <script src="./js/main.js"></script>
+  <script src="./js/data.js?v=1794693900"></script>
+  <script src="./js/canvas.js?v=1794693900"></script>
+  <script src="./js/main.js?v=1794693900"></script>
 </body>
 </html>
 

@@ -220,16 +220,11 @@
     else if (mode === 'nav') drawNavMode(time);
     else drawUwbMode(time);
 
-    if (!prefersReducedMotion.matches) {
-      animId = requestAnimationFrame(render);
-    }
+    animId = requestAnimationFrame(render);
   }
 
   window.setHeroSimMode = (nextMode) => {
     mode = nextMode;
-    if (prefersReducedMotion.matches) {
-      render(performance.now());
-    }
   };
 
   canvas.parentElement.addEventListener('mousemove', e => {
@@ -245,14 +240,204 @@
 
   window.addEventListener('resize', () => {
     resize();
-    if (prefersReducedMotion.matches) render(performance.now());
   });
 
   resize();
-  if (prefersReducedMotion.matches) {
-    render(0);
-  } else {
-    animId = requestAnimationFrame(render);
+  animId = requestAnimationFrame(render);
+
+  /* ── Navigation Hub (#directory) Canvas — Uses the Same 3D LiDAR / Nav2 / UWB Background as Intro ── */
+  const dirCanvas = document.getElementById('directory-canvas');
+  const dirSection = document.getElementById('directory');
+  if (dirCanvas && dirSection) {
+    const dctx = dirCanvas.getContext('2d');
+    let dw = 0;
+    let dh = 0;
+    let dPointer = { x: -999, y: -999 };
+
+    function resizeDir() {
+      const rect = dirSection.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dw = Math.max(320, rect.width);
+      dh = Math.max(480, rect.height);
+      dirCanvas.width = Math.floor(dw * dpr);
+      dirCanvas.height = Math.floor(dh * dpr);
+      dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawDirSlamMode(time) {
+      const cx = dw * 0.5;
+      const cy = dh * 0.5;
+      const focal = 560;
+      const ca = Math.cos(angle);
+      const sa = Math.sin(angle);
+
+      dctx.strokeStyle = 'rgba(0, 229, 153, 0.08)';
+      dctx.lineWidth = 1;
+      [110, 190, 270].forEach(r => {
+        dctx.beginPath();
+        dctx.arc(cx, cy, r, 0, Math.PI * 2);
+        dctx.stroke();
+      });
+
+      const sweep = (time * 0.0011) % (Math.PI * 2);
+      const grad = dctx.createRadialGradient(cx, cy, 10, cx, cy, 290);
+      grad.addColorStop(0, 'rgba(0, 229, 153, 0.16)');
+      grad.addColorStop(1, 'rgba(0, 229, 153, 0)');
+      dctx.fillStyle = grad;
+      dctx.beginPath();
+      dctx.moveTo(cx, cy);
+      dctx.arc(cx, cy, 290, sweep - 0.35, sweep);
+      dctx.closePath();
+      dctx.fill();
+
+      for (const p of cloudPoints) {
+        const rx = p.ox * ca - p.oz * sa;
+        const rz = p.ox * sa + p.oz * ca;
+        const scale = focal / (focal + rz);
+        let px = cx + rx * scale;
+        let py = cy + p.oy * scale;
+
+        const dx = px - dPointer.x;
+        const dy = py - dPointer.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 110 && dist > 0) {
+          const push = (110 - dist) * 0.14;
+          px += (dx / dist) * push;
+          py += (dy / dist) * push;
+        }
+
+        const alpha = Math.max(0.15, Math.min(0.85, (rz + 320) / 560));
+        const size = 1.1 + scale * 1.4;
+        dctx.fillStyle = scale > 1.05
+          ? `rgba(56, 189, 248, ${alpha})`
+          : `rgba(0, 229, 153, ${alpha * 0.85})`;
+        dctx.fillRect(px, py, size, size);
+      }
+    }
+
+    function drawDirNavMode(time) {
+      const pts = navNodes.map(n => ({ x: n.rx * dw, y: n.ry * dh }));
+
+      dctx.save();
+      dctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+      dctx.lineWidth = 2;
+      dctx.setLineDash([7, 7]);
+      dctx.beginPath();
+      pts.forEach((pt, idx) => (idx === 0 ? dctx.moveTo(pt.x, pt.y) : dctx.lineTo(pt.x, pt.y)));
+      dctx.stroke();
+      dctx.restore();
+
+      pts.forEach((pt, idx) => {
+        dctx.fillStyle = 'rgba(0, 229, 153, 0.25)';
+        dctx.beginPath();
+        dctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
+        dctx.fill();
+
+        dctx.fillStyle = '#00e599';
+        dctx.beginPath();
+        dctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+        dctx.fill();
+
+        dctx.fillStyle = 'rgba(238, 242, 247, 0.55)';
+        dctx.font = '11px "JetBrains Mono", monospace';
+        dctx.fillText(`WP_${idx + 1}`, pt.x + 12, pt.y - 8);
+      });
+
+      const segCount = pts.length - 1;
+      const progress = ((time * 0.00018) % 1) * segCount;
+      const segIdx = Math.min(segCount - 1, Math.floor(progress));
+      const t = progress - segIdx;
+      const a = pts[segIdx];
+      const b = pts[segIdx + 1];
+      const rx = a.x + (b.x - a.x) * t;
+      const ry = a.y + (b.y - a.y) * t;
+      const heading = Math.atan2(b.y - a.y, b.x - a.x);
+
+      dctx.strokeStyle = 'rgba(0, 229, 153, 0.25)';
+      dctx.lineWidth = 1.2;
+      dctx.beginPath();
+      dctx.arc(rx, ry, 52, 0, Math.PI * 2);
+      dctx.stroke();
+
+      dctx.save();
+      dctx.translate(rx, ry);
+      dctx.rotate(heading);
+      dctx.fillStyle = '#00e599';
+      dctx.beginPath();
+      dctx.moveTo(14, 0);
+      dctx.lineTo(-10, -8);
+      dctx.lineTo(-6, 0);
+      dctx.lineTo(-10, 8);
+      dctx.closePath();
+      dctx.fill();
+      dctx.restore();
+    }
+
+    function drawDirUwbMode(time) {
+      const targetX = dPointer.x > 0 ? dPointer.x : dw * 0.5 + Math.cos(time * 0.0007) * 90;
+      const targetY = dPointer.y > 0 ? dPointer.y : dh * 0.5 + Math.sin(time * 0.0009) * 70;
+
+      uwbAnchors.forEach((anc, i) => {
+        const ax = anc.rx * dw;
+        const ay = anc.ry * dh;
+
+        for (let k = 0; k < 3; k++) {
+          const phase = ((time * 0.00045 + k * 0.33 + i * 0.17) % 1);
+          const r = phase * 220;
+          dctx.strokeStyle = `rgba(56, 189, 248, ${(1 - phase) * 0.28})`;
+          dctx.lineWidth = 1.2;
+          dctx.beginPath();
+          dctx.arc(ax, ay, r, 0, Math.PI * 2);
+          dctx.stroke();
+        }
+
+        dctx.strokeStyle = 'rgba(0, 229, 153, 0.25)';
+        dctx.lineWidth = 1;
+        dctx.beginPath();
+        dctx.moveTo(ax, ay);
+        dctx.lineTo(targetX, targetY);
+        dctx.stroke();
+
+        dctx.fillStyle = '#38bdf8';
+        dctx.fillRect(ax - 4, ay - 4, 8, 8);
+
+        const distM = (Math.hypot(targetX - ax, targetY - ay) * 0.025).toFixed(2);
+        dctx.fillStyle = 'rgba(238, 242, 247, 0.55)';
+        dctx.font = '11px "JetBrains Mono", monospace';
+        dctx.fillText(`ANC_${i + 1}: ${distM}m`, ax + 10, ay - 8);
+      });
+
+      dctx.fillStyle = '#00e599';
+      dctx.beginPath();
+      dctx.arc(targetX, targetY, 6, 0, Math.PI * 2);
+      dctx.fill();
+    }
+
+    function renderDir(time) {
+      if (!dw || !dh) resizeDir();
+      dctx.clearRect(0, 0, dw, dh);
+
+      if (mode === 'slam') drawDirSlamMode(time);
+      else if (mode === 'nav') drawDirNavMode(time);
+      else drawDirUwbMode(time);
+
+      requestAnimationFrame(renderDir);
+    }
+
+    dirSection.addEventListener('mousemove', e => {
+      const rect = dirSection.getBoundingClientRect();
+      dPointer.x = e.clientX - rect.left;
+      dPointer.y = e.clientY - rect.top;
+    });
+
+    dirSection.addEventListener('mouseleave', () => {
+      dPointer.x = -999;
+      dPointer.y = -999;
+    });
+
+    window.addEventListener('resize', resizeDir);
+    resizeDir();
+    requestAnimationFrame(renderDir);
   }
 })();
 

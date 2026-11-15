@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#070a10"/>
+  <g stroke="rgba(148,163,184,0.08)" stroke-width="1">
+    <path d="M0 90h960M0 180h960M0 270h960M0 360h960M0 450h960"/>
+    <path d="M160 0v540M320 0v540M480 0v540M640 0v540M800 0v540"/>
+  </g>
+  <rect x="48" y="48" width="864" height="444" rx="16" fill="#0d131f" stroke="rgba(0,229,153,0.32)" stroke-width="1.5"/>
+  <text x="80" y="92" fill="#00e599" font-family="monospace" font-size="16" font-weight="600">CUSTOM MULTI-DOF ROBOTIC ARM &amp; VENTUNO Q R&amp;D</text>
+  <text x="80" y="116" fill="#9aa7b8" font-family="monospace" font-size="13">FreeCAD 3D-Printed Links · KiCAD Control PCB · Inverse Kinematics</text>
+
+  <!-- Left: Kinematic Arm Diagram -->
+  <g transform="translate(110,425)">
+    <rect x="-20" y="0" width="160" height="22" rx="6" fill="#131c2e" stroke="#38bdf8" stroke-width="2"/>
+    <rect x="34" y="-34" width="52" height="34" rx="6" fill="#090d16" stroke="#00e599" stroke-width="2"/>
+    <!-- Link 1 -->
+    <line x1="60" y1="-34" x2="135" y2="-155" stroke="#00e599" stroke-width="12" stroke-linecap="round"/>
+    <line x1="60" y1="-34" x2="135" y2="-155" stroke="#070a10" stroke-width="4" stroke-linecap="round"/>
+    <!-- Link 2 -->
+    <line x1="135" y1="-155" x2="255" y2="-205" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+    <!-- Wrist + Gripper -->
+    <line x1="255" y1="-205" x2="310" y2="-175" stroke="#00e599" stroke-width="7" stroke-linecap="round"/>
+    <path d="M310 -175 L336 -190 M310 -175 L332 -156" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+    <!-- Joints -->
+    <circle cx="60" cy="-34" r="10" fill="#090d16" stroke="#00e599" stroke-width="3"/>
+    <circle cx="135" cy="-155" r="10" fill="#090d16" stroke="#00e599" stroke-width="3"/>
+    <circle cx="255" cy="-205" r="9" fill="#090d16" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="310" cy="-175" r="7" fill="#090d16" stroke="#f59e0b" stroke-width="2.5"/>
+    <!-- Target Pose -->
+    <circle cx="348" cy="-172" r="14" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 4"/>
+  </g>
+
+  <!-- Right: Hardware & Compute Stack -->
+  <rect x="520" y="155" width="348" height="84" rx="10" fill="#090d16" stroke="#00e599" stroke-width="1.5"/>
+  <text x="542" y="187" fill="#00e599" font-family="monospace" font-size="14" font-weight="600">MECHANICAL CAD &amp; 3D PRINTING</text>
+  <text x="542" y="210" fill="#9aa7b8" font-family="monospace" font-size="12">Structural Links, Gearboxes &amp; Grippers</text>
+
+  <rect x="520" y="258" width="348" height="84" rx="10" fill="#090d16" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="542" y="290" fill="#38bdf8" font-family="monospace" font-size="14" font-weight="600">KICAD MOTOR &amp; BUS ELECTRONICS</text>
+  <text x="542" y="313" fill="#9aa7b8" font-family="monospace" font-size="12">Closed-Loop Joint Control · CAN / SPI</text>
+
+  <rect x="520" y="361" width="348" height="84" rx="10" fill="#090d16" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="542" y="393" fill="#f59e0b" font-family="monospace" font-size="14" font-weight="600">VENTUNO Q &amp; ROS 2 KINEMATICS</text>
+  <text x="542" y="416" fill="#9aa7b8" font-family="monospace" font-size="12">Edge AI Vision-Guided Manipulation</text>
+</svg>
+

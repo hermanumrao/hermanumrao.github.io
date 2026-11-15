@@ -22,6 +22,18 @@
     return node;
   };
 
+  const DEFAULT_FALLBACK_IMG = './assets/images/proj-uwb-radar.svg';
+
+  const makeImg = (src, alt, fallbackSrc = DEFAULT_FALLBACK_IMG, extraAttrs = {}) => {
+    const img = el('img', { src: src || fallbackSrc, alt: alt || '', loading: 'lazy', ...extraAttrs });
+    img.addEventListener('error', () => {
+      if (img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = '1';
+      img.src = fallbackSrc;
+    });
+    return img;
+  };
+
   /* ── Render Services ── */
   function renderServices() {
     const grid = $('#services-grid');
@@ -57,6 +69,7 @@
             activeFilter = f.id;
             renderProjectFilters();
             renderProjects();
+            refreshScrollReveals(true);
           }
         }, f.label)
       )
@@ -74,7 +87,7 @@
       ...filtered.map(proj =>
         el('article', { class: 'project-card' },
           proj.image ? el('div', { class: 'project-thumb' },
-            el('img', { src: proj.image, alt: proj.name, loading: 'lazy' })
+            makeImg(proj.image, proj.name)
           ) : null,
           el('div', { class: 'project-body' },
             el('div', { class: 'project-top' },
@@ -97,7 +110,7 @@
                 href: proj.repo,
                 target: '_blank',
                 rel: 'noopener'
-              }, 'GitHub ↗') : el('span', { class: 'project-platform' }, 'Hardware / Lab Build')
+              }, proj.stars ? `GitHub · ★ ${proj.stars} ↗` : 'GitHub ↗') : el('span', { class: 'project-platform' }, 'Hardware / Lab Build')
             )
           )
         )
@@ -116,7 +129,7 @@
       el('span', { class: 'project-domain' }, proj.domain),
       el('h2', { id: 'modal-title', style: 'margin:0.65rem 0 0.3rem;font-family:var(--font-display)' }, proj.name),
       el('p', { style: 'margin:0 0 0.9rem;color:var(--text-dim);font-family:var(--font-mono);font-size:0.82rem' }, proj.platform),
-      proj.image ? el('img', { class: 'modal-thumb', src: proj.image, alt: proj.name }) : null,
+      proj.image ? makeImg(proj.image, proj.name, DEFAULT_FALLBACK_IMG, { class: 'modal-thumb' }) : null,
       el('p', { style: 'margin:0;color:var(--text-muted)' }, proj.summary),
       el('pre', { class: 'modal-arch' }, proj.architecture),
       el('ul', { class: 'modal-highlights' },
@@ -126,8 +139,13 @@
         proj.repo ? el('a', { class: 'btn btn-primary', href: proj.repo, target: '_blank', rel: 'noopener' }, 'Open Repository on GitHub ↗') : null,
         el('a', {
           class: proj.repo ? 'btn btn-secondary' : 'btn btn-primary',
-          href: '#contact',
-          onclick: () => closeModal()
+          href: '?page=contact',
+          'data-page': 'contact',
+          onclick: e => {
+            e.preventDefault();
+            closeModal();
+            navigateToPage('contact');
+          }
         }, 'Request Similar System')
       )
     );
@@ -150,13 +168,43 @@
     if (e.key === 'Escape' && modalBackdrop && !modalBackdrop.hidden) closeModal();
   });
 
-  /* ── Live GitHub Feed ── */
-  function renderGitHubRepos(repos) {
+  /* ── Live GitHub Feed (Sorted by Highest Stars First) ── */
+  const INITIAL_REPOS = 8;
+  let allSortedRepos = [];
+  let reposExpanded = false;
+
+  function filterAndSortRepos(list) {
+    const excluded = new Set(['hermanumrao', 'hermanumrao.github.io', 'portfolio']);
+    const forbidden = ['nxp', 'novelda', '.service'];
+    return list
+      .filter(r => {
+        if (!r || r.fork) return false;
+        const nameLower = (r.name || '').toLowerCase();
+        if (excluded.has(nameLower)) return false;
+        const combined = `${nameLower} ${(r.description || '').toLowerCase()}`;
+        return !forbidden.some(term => combined.includes(term));
+      })
+      .sort((a, b) => {
+        const starDiff = (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0);
+        if (starDiff !== 0) return starDiff;
+        const aHasDesc = Boolean(a.description && a.description.trim() && !a.description.startsWith('Robotics, autonomy & embedded engineering repository'));
+        const bHasDesc = Boolean(b.description && b.description.trim() && !b.description.startsWith('Robotics, autonomy & embedded engineering repository'));
+        if (aHasDesc !== bHasDesc) return Number(bHasDesc) - Number(aHasDesc);
+        const forkDiff = (b.forks_count ?? 0) - (a.forks_count ?? 0);
+        if (forkDiff !== 0) return forkDiff;
+        return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+      });
+  }
+
+  function renderGitHubRepos() {
     const container = $('#github-repos');
+    const footer = $('#github-repos-footer');
+    const toggleBtn = $('#toggle-repos-btn');
     if (!container) return;
-    const top = repos.slice(0, 8);
+
+    const visible = reposExpanded ? allSortedRepos : allSortedRepos.slice(0, INITIAL_REPOS);
     container.replaceChildren(
-      ...top.map(r =>
+      ...visible.map(r =>
         el('a', {
           class: 'repo-item',
           href: r.html_url,
@@ -171,38 +219,79 @@
         )
       )
     );
+
+    if (footer && toggleBtn) {
+      const extraCount = allSortedRepos.length - INITIAL_REPOS;
+      if (extraCount > 0) {
+        footer.hidden = false;
+        toggleBtn.textContent = reposExpanded
+          ? 'Show Fewer Repositories ▴'
+          : `Show More Repositories (+${extraCount}) ▾`;
+      } else {
+        footer.hidden = true;
+      }
+    }
   }
 
   async function loadGitHubRepos() {
+    const toggleBtn = $('#toggle-repos-btn');
+    if (toggleBtn) {
+      toggleBtn.onclick = () => {
+        reposExpanded = !reposExpanded;
+        renderGitHubRepos();
+      };
+    }
+
+    // Immediately render scraped star-sorted repos from data.js so there is no delay
+    allSortedRepos = filterAndSortRepos(data.fallbackRepos || []);
+    if (allSortedRepos.length) {
+      renderGitHubRepos();
+    }
+
     try {
-      const res = await fetch('https://api.github.com/users/hermanumrao/repos?per_page=100&sort=updated');
+      const res = await fetch('https://api.github.com/users/hermanumrao/repos?per_page=100');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const list = await res.json();
       if (!Array.isArray(list) || !list.length) throw new Error('Empty repository list');
 
-      // Prioritize non-fork repos with descriptions, sorted by recency & stars
-      const curated = list
-        .filter(r => !r.fork && r.name !== 'hermanumrao')
-        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
-      renderGitHubRepos(curated.length ? curated : data.fallbackRepos);
+      const curated = filterAndSortRepos(list);
+      if (curated.length) {
+        allSortedRepos = curated;
+        renderGitHubRepos();
+      }
     } catch {
-      renderGitHubRepos(data.fallbackRepos);
+      if (!allSortedRepos.length) {
+        allSortedRepos = filterAndSortRepos(data.fallbackRepos || []);
+        renderGitHubRepos();
+      }
     }
   }
 
-  /* ── Render Stack Matrix ── */
+  /* ── Render Stack Matrix (Labeled Sub-Groups with Individual Tags) ── */
   function renderStackMatrix() {
     const grid = $('#stack-grid');
     if (!grid) return;
+
     grid.replaceChildren(
-      ...data.stackMatrix.map(group =>
-        el('div', { class: 'stack-card' },
-          el('h3', {}, group.category),
-          el('div', { class: 'stack-pills' },
-            ...group.items.map(item => el('span', { class: 'stack-pill' }, item))
+      ...data.stackMatrix.map(card => {
+        const groups = Array.isArray(card.groups)
+          ? card.groups
+          : [{ label: null, items: card.items || [] }];
+
+        return el('div', { class: 'stack-card' },
+          el('h3', {}, card.category),
+          el('div', { class: 'stack-groups' },
+            ...groups.map(sub =>
+              el('div', { class: 'stack-group' },
+                sub.label ? el('span', { class: 'stack-group-label' }, `${sub.label}:`) : null,
+                el('div', { class: 'stack-group-items' },
+                  ...(sub.items || []).map(item => el('span', { class: 'stack-pill' }, item))
+                )
+              )
+            )
           )
-        )
-      )
+        );
+      })
     );
   }
 
@@ -234,12 +323,20 @@
     );
   }
 
-  /* ── Render Articles & Videos ── */
+  /* ── Render Articles & Videos (Collapsed by Default, Expand Inline on See More) ── */
+  const INITIAL_ARTICLES = 3;
+  let articlesExpanded = false;
+
   function renderArticles() {
     const grid = $('#articles-grid');
+    const toggleBtn = $('#toggle-articles-btn');
     if (!grid) return;
+
+    const total = data.articles.length;
+    const visible = articlesExpanded ? data.articles : data.articles.slice(0, INITIAL_ARTICLES);
+
     grid.replaceChildren(
-      ...data.articles.map(art =>
+      ...visible.map(art =>
         el('a', {
           class: 'article-card',
           href: art.url,
@@ -247,7 +344,7 @@
           rel: 'noopener'
         },
           art.image ? el('div', { class: 'article-thumb' },
-            el('img', { src: art.image, alt: art.title, loading: 'lazy' })
+            makeImg(art.image, art.title, './assets/images/article-rtabmap.jpg')
           ) : null,
           el('div', { class: 'article-body' },
             el('div', { class: 'article-meta' },
@@ -261,14 +358,43 @@
         )
       )
     );
+
+    if (toggleBtn) {
+      const hiddenCount = total - INITIAL_ARTICLES;
+      if (hiddenCount > 0) {
+        toggleBtn.hidden = false;
+        toggleBtn.textContent = articlesExpanded
+          ? 'Show Less Articles ▴'
+          : `See More Articles (+${hiddenCount}) ▾`;
+        toggleBtn.onclick = () => {
+          articlesExpanded = !articlesExpanded;
+          renderArticles();
+          refreshScrollReveals(true);
+          if (!articlesExpanded) {
+            $('#articles')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        };
+      } else {
+        toggleBtn.hidden = true;
+      }
+    }
   }
+
+  const INITIAL_VIDEOS = 3;
+  let videosExpanded = false;
 
   function renderVideos() {
     const grid = $('#videos-grid');
+    const toggleBtn = $('#toggle-videos-btn');
     if (!grid) return;
+
+    const total = data.videos.length;
+    const visible = videosExpanded ? data.videos : data.videos.slice(0, INITIAL_VIDEOS);
+
     grid.replaceChildren(
-      ...data.videos.map(vid => {
+      ...visible.map(vid => {
         const embedWrap = el('div', { class: 'video-embed' });
+        const remoteFallback = `https://i.ytimg.com/vi/${vid.id}/hqdefault.jpg`;
         const posterBtn = el('button', {
           type: 'button',
           class: 'video-poster',
@@ -284,11 +410,7 @@
             );
           }
         },
-          el('img', {
-            src: vid.thumb || `https://i.ytimg.com/vi/${vid.id}/hqdefault.jpg`,
-            alt: vid.title,
-            loading: 'lazy'
-          }),
+          makeImg(vid.thumb || remoteFallback, vid.title, remoteFallback),
           el('span', {
             class: 'play-badge',
             'aria-hidden': 'true',
@@ -300,21 +422,59 @@
         return el('article', { class: 'video-card' },
           embedWrap,
           el('div', { class: 'video-body' },
+            vid.views != null
+              ? el('div', { class: 'article-meta', style: 'margin-bottom:0.35rem' },
+                  el('span', { class: 'article-source' }, 'YouTube Demo'),
+                  el('span', { class: 'article-topic' }, `${Number(vid.views).toLocaleString()} views`)
+                )
+              : null,
             el('h4', {}, vid.title),
             el('p', {}, vid.desc)
           )
         );
       })
     );
+
+    if (toggleBtn) {
+      const hiddenCount = total - INITIAL_VIDEOS;
+      if (hiddenCount > 0) {
+        toggleBtn.hidden = false;
+        toggleBtn.textContent = videosExpanded
+          ? 'Show Less Videos ▴'
+          : `See More Videos (+${hiddenCount}) ▾`;
+        toggleBtn.onclick = () => {
+          videosExpanded = !videosExpanded;
+          renderVideos();
+          refreshScrollReveals(true);
+          if (!videosExpanded) {
+            $('.videos-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        };
+      } else {
+        toggleBtn.hidden = true;
+      }
+    }
   }
 
   /* ── Scope Chips & Form Handling ── */
+  const OTHER_LABEL = 'Others';
   const selectedScopes = new Set();
+
+  function syncScopeHiddenValue() {
+    const hiddenInput = $('#scope-input');
+    const otherInput = $('#other-scope-input');
+    if (!hiddenInput) return;
+    const list = [...selectedScopes];
+    const customOther = otherInput && selectedScopes.has(OTHER_LABEL) ? otherInput.value.trim() : '';
+    hiddenInput.value = customOther
+      ? list.map(s => (s === OTHER_LABEL ? `Others (${customOther})` : s)).join(', ')
+      : list.join(', ');
+  }
 
   function renderScopeChips() {
     const wrap = $('#scope-chips');
-    const hiddenInput = $('#scope-input');
-    if (!wrap || !hiddenInput) return;
+    const otherWrap = $('#other-scope-wrap');
+    if (!wrap) return;
 
     wrap.replaceChildren(
       ...data.scopeOptions.map(label =>
@@ -324,7 +484,12 @@
           onclick: () => {
             if (selectedScopes.has(label)) selectedScopes.delete(label);
             else selectedScopes.add(label);
-            hiddenInput.value = [...selectedScopes].join(', ');
+            if (otherWrap) {
+              const showOther = selectedScopes.has(OTHER_LABEL);
+              otherWrap.hidden = !showOther;
+              if (showOther) $('#other-scope-input')?.focus();
+            }
+            syncScopeHiddenValue();
             renderScopeChips();
           }
         }, label)
@@ -336,10 +501,26 @@
     const form = $('#inquiry-form');
     const status = $('#form-status');
     const submitBtn = $('#submit-btn');
+    const platformSelect = $('#platform-select');
+    const otherPlatformWrap = $('#other-platform-wrap');
+    const otherPlatformInput = $('#other-platform-input');
+    const otherScopeInput = $('#other-scope-input');
     if (!form || !status || !submitBtn) return;
+
+    otherScopeInput?.addEventListener('input', syncScopeHiddenValue);
+
+    const syncPlatformOther = () => {
+      if (!platformSelect || !otherPlatformWrap || !otherPlatformInput) return;
+      const isOther = platformSelect.value === 'Others' || platformSelect.value === 'Other';
+      otherPlatformWrap.hidden = !isOther;
+      otherPlatformInput.required = isOther;
+    };
+    platformSelect?.addEventListener('change', syncPlatformOther);
+    syncPlatformOther();
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      syncScopeHiddenValue();
       submitBtn.disabled = true;
       submitBtn.textContent = 'Sending...';
       status.className = 'form-status';
@@ -354,6 +535,9 @@
         if (!res.ok) throw new Error('Form endpoint error');
         form.reset();
         selectedScopes.clear();
+        if ($('#other-scope-wrap')) $('#other-scope-wrap').hidden = true;
+        syncPlatformOther();
+        syncScopeHiddenValue();
         renderScopeChips();
         status.textContent = 'Project brief sent! I will get back to you within 24 hours.';
       } catch {
@@ -366,39 +550,349 @@
     });
   }
 
-  /* ── Navigation & Sim Controls ── */
+  /* ── Section Directory Hub, Standalone Page Router & Smooth Animations ── */
+  const BASE_DOC_TITLE = 'Herman Singh Umrao — Robotics, Autonomy & Edge AI Engineer';
+
+  const PAGE_REGISTRY = [
+    {
+      id: 'services',
+      num: '01 // Services',
+      shortLabel: 'Services',
+      title: 'Freelance Services & Prototyping',
+      desc: 'End-to-end ROS 2 autonomy, 3D SLAM, UAV flight systems, Edge AI vision, robotic arms, custom PCB CAD, and 3D-printed hardware.',
+      cta: 'Open Services Page',
+      icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><circle cx="5" cy="18" r="2.2"/><path d="M9.8 10.2 6.8 7.5M14.2 10.2l3-2.7M14.2 13.8l3 2.7M9.8 13.8l-3 2.7"/></svg>'
+    },
+    {
+      id: 'projects',
+      num: '02 // Projects',
+      shortLabel: 'Projects & GitHub',
+      title: 'Selected Robotics & GitHub Repos',
+      desc: `${data.projects.length} featured hardware & ROS 2 builds plus ${(data.fallbackRepos || []).length}+ open-source repositories ordered by stars.`,
+      cta: 'Open Projects Page',
+      icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M8 10l2.5 2L8 14M13 14h3"/></svg>'
+    },
+    {
+      id: 'stack',
+      num: '03 // Toolchain',
+      shortLabel: 'Stack & Sensors',
+      title: 'Platforms, Sensors & Toolchain',
+      desc: 'Structured breakdown across Rovers, Automotive ADAS/SDV, LiDAR/UWB/CSI sensors, Simulations, Edge AI, IoT, Silicon, and CAD.',
+      cta: 'Open Stack Page',
+      icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>'
+    },
+    {
+      id: 'experience',
+      num: '04 // Experience',
+      shortLabel: 'Experience & CV',
+      title: 'Industry, Labs & Research',
+      desc: 'Silicon Engineer (XWF) supporting Google, ROS ADAS @ IAST, MARS Lab autonomous hardware, teaching roles, and published research.',
+      cta: 'Open Experience Page',
+      icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>'
+    },
+    {
+      id: 'articles',
+      num: '05 // Media',
+      shortLabel: 'Articles & Videos',
+      title: 'Technical Articles & Video Demos',
+      desc: `${data.articles.length} technical deep-dives (Arduino UNO-Q, Wi-Fi CSI, Isaac ROS, RealSense) and ${data.videos.length} lab video demonstrations.`,
+      cta: 'Open Articles & Demos',
+      icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>'
+    },
+    {
+      id: 'contact',
+      num: '06 // Hire Me',
+      shortLabel: 'Hire Me',
+      title: 'Propose a Freelance Project',
+      desc: 'Scope out robot prototyping, Gazebo/Isaac simulations, IoT builds, custom PCBs, or ROS 2 consulting — response within 24h.',
+      cta: 'Open Inquiry Page',
+      icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>'
+    }
+  ];
+
+  const VALID_PAGE_IDS = new Set(PAGE_REGISTRY.map(p => p.id));
+
+  let revealObserver = null;
+
+  function setupRevealObserver() {
+    if (!('IntersectionObserver' in window)) return;
+    revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.07, rootMargin: '0px 0px -32px 0px' });
+  }
+
+  function refreshScrollReveals(immediate = false) {
+    const groups = [
+      ['.section-head', 1],
+      ['.directory-card', 3],
+      ['.service-card', 3],
+      ['.project-card', 3],
+      ['.github-console', 1],
+      ['.stack-card', 3],
+      ['.timeline-item', 1],
+      ['.publication-card, .cv-download-box, .engagement-banner', 1],
+      ['.article-card', 3],
+      ['.video-card', 3],
+      ['.contact-card, .inquiry-form', 2]
+    ];
+
+    groups.forEach(([selector, cols]) => {
+      $$(selector).forEach((node, idx) => {
+        node.style.setProperty('--stagger', String(idx % cols));
+        if (immediate || !revealObserver) {
+          node.classList.add('reveal-item', 'is-revealed');
+        } else if (!node.classList.contains('is-revealed')) {
+          node.classList.add('reveal-item');
+          revealObserver.observe(node);
+        }
+      });
+    });
+  }
+
+  function renderDirectory() {
+    const grid = $('#directory-grid');
+    if (!grid) return;
+
+    grid.replaceChildren(
+      ...PAGE_REGISTRY.map((item, idx) => {
+        const card = el('a', {
+          class: 'directory-card',
+          href: `?page=${item.id}`,
+          'data-page': item.id,
+          style: `--card-idx:${idx}`
+        },
+          el('div', { class: 'directory-top' },
+            el('div', { class: 'directory-icon', html: item.icon, 'aria-hidden': 'true' }),
+            el('span', { class: 'directory-num' }, item.num)
+          ),
+          el('h3', {}, item.title),
+          el('p', {}, item.desc),
+          el('div', { class: 'directory-cta' },
+            el('span', {}, item.cta),
+            el('span', { class: 'directory-cta-arrow', 'aria-hidden': 'true' }, '→')
+          )
+        );
+
+        // Interactive cursor spotlight & subtle 3D perspective tilt
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const pctX = x / rect.width - 0.5;
+          const pctY = y / rect.height - 0.5;
+          card.style.setProperty('--mouse-x', `${x.toFixed(1)}px`);
+          card.style.setProperty('--mouse-y', `${y.toFixed(1)}px`);
+          card.style.setProperty('--rx', `${(-pctY * 5.5).toFixed(2)}deg`);
+          card.style.setProperty('--ry', `${(pctX * 5.5).toFixed(2)}deg`);
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        });
+
+        return card;
+      })
+    );
+  }
+
+  function setScrollUnlocked(unlocked, { scrollToServices = false } = {}) {
+    const label = $('#scroll-gate-label');
+    const btnText = $('#continue-btn-text');
+    const btnSub = $('#continue-btn-sub');
+    const modePill = $('.directory-mode-pill');
+
+    if (unlocked) {
+      document.body.dataset.scrollUnlocked = 'true';
+      if (label) label.textContent = 'Full portfolio unlocked — all 6 sections are now active below';
+      if (btnText) btnText.textContent = 'Continue Scrolling';
+      if (btnSub) btnSub.textContent = 'All Sections Unlocked ↓';
+      if (modePill) modePill.textContent = '6 Standalone Modules · Continuous Scroll Unlocked';
+      refreshScrollReveals(false);
+      if (scrollToServices) {
+        requestAnimationFrame(() => {
+          $('#services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    } else {
+      delete document.body.dataset.scrollUnlocked;
+      if (label) label.textContent = 'Scroll ends here — click below to unlock all sections on one page';
+      if (btnText) btnText.textContent = 'Continue Scrolling';
+      if (btnSub) btnSub.textContent = 'Unlock Full Portfolio';
+      if (modePill) modePill.textContent = '6 Standalone Modules · Scroll Gate Active';
+    }
+  }
+
+  function renderSubpageControls(activePageId) {
+    const topbar = $('#subpage-topbar');
+    const pillsWrap = $('#subpage-pills');
+    const bottomNav = $('#subpage-bottomnav');
+    const bottomInner = $('#subpage-bottomnav-inner');
+
+    if (!activePageId || !VALID_PAGE_IDS.has(activePageId)) {
+      if (topbar) topbar.hidden = true;
+      if (bottomNav) bottomNav.hidden = true;
+      return;
+    }
+
+    if (topbar && pillsWrap) {
+      topbar.hidden = false;
+      pillsWrap.replaceChildren(
+        ...PAGE_REGISTRY.map(p =>
+          el('a', {
+            class: `subpage-pill${p.id === activePageId ? ' active' : ''}`,
+            href: `?page=${p.id}`,
+            'data-page': p.id
+          }, p.shortLabel)
+        )
+      );
+    }
+
+    if (bottomNav && bottomInner) {
+      bottomNav.hidden = false;
+      const idx = PAGE_REGISTRY.findIndex(p => p.id === activePageId);
+      const prev = PAGE_REGISTRY[(idx - 1 + PAGE_REGISTRY.length) % PAGE_REGISTRY.length];
+      const next = PAGE_REGISTRY[(idx + 1) % PAGE_REGISTRY.length];
+
+      bottomInner.replaceChildren(
+        el('a', {
+          class: 'btn btn-secondary',
+          href: `?page=${prev.id}`,
+          'data-page': prev.id
+        }, `← ${prev.shortLabel}`),
+        el('a', {
+          class: 'btn btn-ghost',
+          href: './',
+          'data-page': '',
+          'data-unlock-scroll': 'true'
+        }, 'Back to Full Scrollable Overview'),
+        el('a', {
+          class: 'btn btn-primary',
+          href: `?page=${next.id}`,
+          'data-page': next.id
+        }, `${next.shortLabel} →`)
+      );
+    }
+  }
+
+  function syncNavHighlight(activePageId) {
+    const nav = $('#primary-nav');
+    if (!nav) return;
+    $$('a[data-page]', nav).forEach(a => {
+      const target = a.getAttribute('data-page') || '';
+      if (!a.classList.contains('nav-cta')) {
+        a.classList.toggle('active', target === (activePageId || ''));
+      }
+    });
+  }
+
+  function navigateToPage(rawPageId, { pushHistory = true, unlockScroll = false } = {}) {
+    const pageId = rawPageId && VALID_PAGE_IDS.has(rawPageId) ? rawPageId : '';
+
+    // Close mobile nav if open
+    const nav = $('#primary-nav');
+    const toggle = $('#nav-toggle');
+    if (nav && nav.classList.contains('open')) {
+      nav.classList.remove('open');
+      toggle?.setAttribute('aria-expanded', 'false');
+    }
+
+    $$('main > .section').forEach(sec => {
+      sec.classList.remove('is-active-page');
+    });
+
+    if (pageId) {
+      document.body.dataset.view = pageId;
+      const targetSec = document.getElementById(pageId);
+      if (targetSec) {
+        // Force reflow so subpageEnter animation replays cleanly when switching pages
+        void targetSec.offsetWidth;
+        targetSec.classList.add('is-active-page');
+      }
+      const meta = PAGE_REGISTRY.find(p => p.id === pageId);
+      document.title = meta ? `${meta.shortLabel} — Herman Singh Umrao` : BASE_DOC_TITLE;
+      renderSubpageControls(pageId);
+      syncNavHighlight(pageId);
+      refreshScrollReveals(true);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } else {
+      delete document.body.dataset.view;
+      document.title = BASE_DOC_TITLE;
+      setScrollUnlocked(Boolean(unlockScroll));
+      renderSubpageControls('');
+      syncNavHighlight('');
+      refreshScrollReveals(false);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    if (pushHistory) {
+      const nextUrl = pageId ? `?page=${pageId}` : window.location.pathname;
+      if (window.location.search !== (pageId ? `?page=${pageId}` : '')) {
+        window.history.pushState({ page: pageId }, '', nextUrl);
+      }
+    }
+  }
+
   function initNav() {
     const toggle = $('#nav-toggle');
     const nav = $('#primary-nav');
-    if (!toggle || !nav) return;
-
-    toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(open));
-    });
-
-    $$('a', nav).forEach(link => {
-      link.addEventListener('click', () => {
-        nav.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
+    if (toggle && nav) {
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
       });
+    }
+
+    // "Continue Scrolling" button unlocks all sections below #directory and scrolls to #services
+    $('#continue-scroll-btn')?.addEventListener('click', () => {
+      setScrollUnlocked(true, { scrollToServices: true });
     });
 
-    const sections = ['services', 'projects', 'stack', 'experience', 'articles', 'contact']
-      .map(id => document.getElementById(id))
-      .filter(Boolean);
+    // Intercept clicks on any [data-page] link for instant animated standalone page navigation
+    document.addEventListener('click', e => {
+      const link = e.target.closest('a[data-page]');
+      if (!link) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      const targetPage = link.getAttribute('data-page') || '';
+      const unlockScroll = link.getAttribute('data-unlock-scroll') === 'true';
+      navigateToPage(targetPage, { pushHistory: true, unlockScroll });
+    });
 
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const id = entry.target.id;
-        $$('a', nav).forEach(a => {
-          a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
+    // Footer "Top ↑" smooth scroll on both continuous and standalone views
+    $('#footer-top-link')?.addEventListener('click', e => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Browser Back/Forward support
+    window.addEventListener('popstate', () => {
+      const params = new URLSearchParams(window.location.search);
+      navigateToPage(params.get('page') || '', { pushHistory: false });
+    });
+
+    // Active section highlight while scrolling in Continuous Overview mode
+    const trackedIds = ['hero', 'directory', 'services', 'projects', 'stack', 'experience', 'articles', 'contact'];
+    const trackedSecs = trackedIds.map(id => document.getElementById(id)).filter(Boolean);
+
+    if ('IntersectionObserver' in window && nav) {
+      const scrollSpy = new IntersectionObserver(entries => {
+        if (document.body.dataset.view) return;
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          const mapped = id === 'hero' || id === 'directory' ? '' : id;
+          syncNavHighlight(mapped);
         });
-      });
-    }, { rootMargin: '-35% 0px -55% 0px' });
+      }, { rootMargin: '-35% 0px -55% 0px' });
 
-    sections.forEach(sec => observer.observe(sec));
+      trackedSecs.forEach(sec => scrollSpy.observe(sec));
+    }
   }
 
   function initSimControls() {
@@ -418,6 +912,8 @@
   const yearEl = $('#year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
+  setupRevealObserver();
+  renderDirectory();
   renderServices();
   renderProjectFilters();
   renderProjects();
@@ -432,5 +928,12 @@
   initNav();
   initSimControls();
   loadGitHubRepos();
+
+  const initialPage = new URLSearchParams(window.location.search).get('page') || '';
+  if (initialPage && VALID_PAGE_IDS.has(initialPage)) {
+    navigateToPage(initialPage, { pushHistory: false });
+  } else {
+    refreshScrollReveals(false);
+  }
 })();
 
