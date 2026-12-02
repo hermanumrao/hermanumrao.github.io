@@ -1,23 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Herman Singh Umrao - Contact</title>
-</head>
-<body>
-    <p>Downloading contact card...</p>
-
-    <a id="download"
-       href="../assets/Herman_Singh_Umrao.vcf"
-       download="Herman_Singh_Umrao.vcf">
-       Download Contact
-    </a>
+    <title>Add Herman to Contacts</title>
 
     <script>
-        window.addEventListener("load", () => {
-            document.getElementById("download").click();
-        });
+        window.location.replace(
+            "../assets/Herman_Singh_Umrao.vcf"
+        );
     </script>
+</head>
+<body>
+    <p>
+        Opening contact card...
+        <a href="../assets/Herman_Singh_Umrao.vcf">
+            Tap here if nothing happens.
+        </a>
+    </p>
 </body>
 </html>
